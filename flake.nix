@@ -22,6 +22,7 @@
         atk
         pango
         harfbuzz
+        glib-networking
       ];
     in
     {
@@ -38,6 +39,8 @@
         shellHook = ''
           export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath libraries}:$LD_LIBRARY_PATH
           export XDG_DATA_DIRS=${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:$XDG_DATA_DIRS
+          export GIO_EXTRA_MODULES=${pkgs.glib-networking}/lib/gio/modules:$GIO_EXTRA_MODULES
+          export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
         '';
       };
     };

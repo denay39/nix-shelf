@@ -465,14 +465,17 @@ async fn list_installed_flatpaks() -> Vec<PackageItem> {
             let origin = cols.get(3).copied().unwrap_or("flathub").trim().to_string();
             let summary = cols.get(4).copied().unwrap_or("Flatpak application").trim().to_string();
             items.push(PackageItem {
-                id: app_id,
+                id: app_id.clone(),
                 name,
                 summary,
                 version,
                 source: "flatpak".to_string(),
                 origin,
                 category: "flatpak".to_string(),
-                icon: None,
+                icon: Some(format!(
+                    "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/{}.png",
+                    app_id
+                )),
                 verified: false,
                 installed: true,
                 removable: true,
@@ -592,6 +595,95 @@ async fn emit_and_run(
     }
 }
 
+fn known_nix_icon(attr: &str) -> Option<String> {
+    let fh = |id: &str| {
+        Some(format!(
+            "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/{}.png",
+            id
+        ))
+    };
+    let si = |slug: &str| Some(format!("https://cdn.simpleicons.org/{}/cccccc", slug));
+    match attr {
+        "lutris" => fh("net.lutris.Lutris"),
+        "bottles" => fh("com.usebottles.bottles"),
+        "protonplus" => fh("com.vysp3r.ProtonPlus"),
+        "goverlay" => fh("io.github.benjamimgois.goverlay"),
+        "prismlauncher" => fh("org.prismlauncher.PrismLauncher"),
+        "retroarch-full" => fh("org.libretro.RetroArch"),
+        "gamemode" => si("linux"),
+        "gamescope" => si("steam"),
+        "steam" => fh("com.valvesoftware.Steam"),
+        "heroic" => fh("com.heroicgameslauncher.hgl"),
+        "protontricks" => fh("com.github.Matoking.protontricks"),
+        "vlc" => fh("org.videolan.VLC"),
+        "kdePackages.kdenlive" => fh("org.kde.kdenlive"),
+        "handbrake" => fh("fr.handbrake.ghb"),
+        "ffmpeg" => si("ffmpeg"),
+        "shotcut" => fh("org.shotcut.Shotcut"),
+        "tenacity" => fh("org.tenacityaudio.Tenacity"),
+        "easyeffects" => fh("com.github.wwmm.easyeffects"),
+        "mediainfo-gui" => fh("net.mediaarea.MediaInfo"),
+        "obs-studio" => fh("com.obsproject.Studio"),
+        "audacity" => fh("org.audacityteam.Audacity"),
+        "mpv" => fh("io.mpv.Mpv"),
+        "gpu-screen-recorder-gtk" => fh("com.dec05eba.gpu_screen_recorder"),
+        "losslesscut-bin" => fh("no.mifi.losslesscut"),
+        "blender" => fh("org.blender.Blender"),
+        "gimp" => fh("org.gimp.GIMP"),
+        "krita" => fh("org.kde.krita"),
+        "inkscape" => fh("org.inkscape.Inkscape"),
+        "darktable" => fh("org.darktable.Darktable"),
+        "upscayl" => fh("org.upscayl.Upscayl"),
+        "firefox" => fh("org.mozilla.firefox"),
+        "chromium" => fh("org.chromium.Chromium"),
+        "librewolf" => fh("io.gitlab.librewolf-community"),
+        "tor-browser" => fh("org.torproject.torbrowser-launcher"),
+        "vivaldi" => fh("com.vivaldi.Vivaldi"),
+        "vesktop" => fh("dev.vencord.Vesktop"),
+        "discord" => fh("com.discordapp.Discord"),
+        "signal-desktop" => fh("org.signal.Signal"),
+        "element-desktop" => fh("im.riot.Riot"),
+        "telegram-desktop" => fh("org.telegram.desktop"),
+        "thunderbird" => fh("org.mozilla.Thunderbird"),
+        "spotify" => fh("com.spotify.Client"),
+        "vscode" => fh("com.visualstudio.code"),
+        "vscodium" => fh("com.vscodium.codium"),
+        "zed-editor" => fh("dev.zed.Zed"),
+        "neovim" => fh("io.neovim.nvim"),
+        "kitty" => si("gnometerminal"),
+        "ghostty" => si("ghostty"),
+        "lazygit" => si("git"),
+        "bruno" => fh("com.usebruno.Bruno"),
+        "dbeaver-bin" => fh("io.dbeaver.DBeaverCommunity"),
+        "flameshot" => fh("org.flameshot.Flameshot"),
+        "gparted" => si("gnome"),
+        "mission-center" => fh("io.missioncenter.MissionCenter"),
+        "peazip" => fh("io.github.peazip.PeaZip"),
+        "filezilla" => fh("org.filezillaproject.Filezilla"),
+        "keepassxc" => fh("org.keepassxc.KeePassXC"),
+        "rclone" => si("rclone"),
+        "kdePackages.filelight" => fh("org.kde.filelight"),
+        "baobab" => fh("org.gnome.baobab"),
+        "libreoffice-qt" => fh("org.libreoffice.LibreOffice"),
+        "logseq" => fh("com.logseq.Logseq"),
+        "anki-bin" => fh("net.ankiweb.Anki"),
+        "xournalpp" => fh("com.github.xournalpp.xournalpp"),
+        "calibre" => fh("com.calibre_ebook.calibre"),
+        "kdePackages.okular" => fh("org.kde.okular"),
+        "obsidian" => fh("md.obsidian.Obsidian"),
+        "qbittorrent" => fh("org.qbittorrent.qBittorrent"),
+        "bitwarden-desktop" => fh("com.bitwarden.desktop"),
+        "cryptomator" => fh("org.cryptomator.Cryptomator"),
+        "localsend" => fh("org.localsend.localsend_app"),
+        "solaar" => fh("io.github.pwr_solaar.solaar"),
+        "piper" => fh("org.freedesktop.Piper"),
+        "openrgb-with-all-plugins" | "openrgb" => fh("org.openrgb.OpenRGB"),
+        "lact" => fh("io.github.ilya_zlobintsev.LACT"),
+        "cpu-x" => fh("io.github.thetumultuousunicornofdarkness.cpu-x"),
+        _ => None,
+    }
+}
+
 fn make_nix_item(
     attr: &str,
     name: &str,
@@ -616,7 +708,7 @@ fn make_nix_item(
             "nixpkgs".to_string()
         },
         category: category.to_string(),
-        icon: None,
+        icon: known_nix_icon(attr),
         verified: true,
         installed: in_store || in_config,
         removable: in_store,
@@ -688,6 +780,30 @@ async fn get_discover(state: State<'_, AppState>) -> Result<DiscoverPayload, Str
         fetch_flathub_category(&state.http, "Office", "productivity", 10, &fp_installed),
     );
 
+    if !fp_game.iter().any(|p| p.id == "ru.linux_gaming.PortProton") {
+        let installed = fp_installed.contains("ru.linux_gaming.PortProton");
+        fp_game.insert(
+            0,
+            PackageItem {
+                id: "ru.linux_gaming.PortProton".to_string(),
+                name: "PortProton".to_string(),
+                summary: "One-click Windows games and launchers runner with Proton/Wine".to_string(),
+                version: "flathub".to_string(),
+                source: "flatpak".to_string(),
+                origin: "flathub".to_string(),
+                category: "gaming".to_string(),
+                icon: Some(
+                    "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/ru.linux_gaming.PortProton.png"
+                        .to_string(),
+                ),
+                verified: false,
+                installed,
+                removable: installed,
+                installs: None,
+            },
+        );
+    }
+
     if !fp_game.iter().any(|p| p.id == "org.vinegarhq.Sober") {
         let installed = fp_installed.contains("org.vinegarhq.Sober");
         fp_game.insert(
@@ -700,7 +816,10 @@ async fn get_discover(state: State<'_, AppState>) -> Result<DiscoverPayload, Str
                 source: "flatpak".to_string(),
                 origin: "flathub".to_string(),
                 category: "gaming".to_string(),
-                icon: None,
+                icon: Some(
+                    "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/org.vinegarhq.Sober.png"
+                        .to_string(),
+                ),
                 verified: false,
                 installed,
                 removable: installed,
@@ -872,6 +991,7 @@ async fn search_packages(
                 }
                 let in_store = store_set.contains(&attr);
                 let in_config = config_set.contains(&attr);
+                let icon = known_nix_icon(&attr);
                 Some(PackageItem {
                     id: attr.clone(),
                     name: if entry.pname.is_empty() { attr } else { entry.pname },
@@ -890,7 +1010,7 @@ async fn search_packages(
                         "nixpkgs".to_string()
                     },
                     category: "search".to_string(),
-                    icon: None,
+                    icon,
                     verified: true,
                     installed: in_store || in_config,
                     removable: in_store,
@@ -1551,19 +1671,22 @@ async fn get_installed() -> Result<InstalledPayload, String> {
     let store_names = read_store_packages()?;
     let nix_store: Vec<PackageItem> = store_names
         .into_iter()
-        .map(|attr| PackageItem {
-            id: attr.clone(),
-            name: attr,
-            summary: "Managed by NixShelf in store-packages.nix".to_string(),
-            version: "nixpkgs".to_string(),
-            source: "nix".to_string(),
-            origin: "store-packages.nix".to_string(),
-            category: "installed".to_string(),
-            icon: None,
-            verified: true,
-            installed: true,
-            removable: true,
-            installs: None,
+        .map(|attr| {
+            let icon = known_nix_icon(&attr);
+            PackageItem {
+                id: attr.clone(),
+                name: attr,
+                summary: "Managed by NixShelf in store-packages.nix".to_string(),
+                version: "nixpkgs".to_string(),
+                source: "nix".to_string(),
+                origin: "store-packages.nix".to_string(),
+                category: "installed".to_string(),
+                icon,
+                verified: true,
+                installed: true,
+                removable: true,
+                installs: None,
+            }
         })
         .collect();
 

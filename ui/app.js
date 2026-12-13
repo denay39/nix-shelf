@@ -83,11 +83,21 @@ function switchView(view) {
 }
 
 function iconMarkup(item) {
-  if (item.icon) {
-    return `<img src="${escapeHtml(item.icon)}" alt="" loading="lazy" />`;
-  }
   const letter = (item.name || item.id || "?").slice(0, 1).toUpperCase();
+  if (item.icon) {
+    return `<img src="${escapeHtml(item.icon)}" data-fallback="${escapeHtml(letter)}" alt="" loading="lazy" />`;
+  }
   return `<span>${escapeHtml(letter)}</span>`;
+}
+
+function wireIconFallback(root) {
+  root.querySelectorAll("img[data-fallback]").forEach((img) => {
+    img.addEventListener("error", () => {
+      const span = document.createElement("span");
+      span.textContent = img.dataset.fallback || "?";
+      img.replaceWith(span);
+    });
+  });
 }
 
 function actionMarkup(item) {
@@ -153,6 +163,7 @@ function makeListRow(item) {
 }
 
 function attachItemEvents(el, item) {
+  wireIconFallback(el);
   el.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-act]");
     if (btn) {
@@ -283,6 +294,7 @@ function rerenderActiveView() {
 function openModal(item) {
   state.activeItem = item;
   $("modal-icon").innerHTML = iconMarkup(item);
+  wireIconFallback($("modal-icon"));
   $("modal-name").textContent = item.name;
   $("modal-id").textContent = item.id;
   $("modal-desc").textContent = item.summary || "No description provided.";
