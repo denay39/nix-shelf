@@ -1,0 +1,7 @@
+src-tauri/target/
+src-tauri/gen/
+run-nix-shelf.sh
+*.tmp
+.DS_Store
+result
+result-*

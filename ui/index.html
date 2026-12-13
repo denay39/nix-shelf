@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NixShelf</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">NixShelf</div>
+          <div class="brand-sub" id="sidebar-host">nixos</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="discover">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="5" height="5" rx="1" />
+              <rect x="9" y="2" width="5" height="5" rx="1" />
+              <rect x="2" y="9" width="5" height="5" rx="1" />
+              <rect x="9" y="9" width="5" height="5" rx="1" />
+            </svg>
+          </span>
+          <span>Discover</span>
+        </button>
+        <button class="nav-item" data-view="installed">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3v-5Z" />
+              <path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5" />
+            </svg>
+          </span>
+          <span>Installed</span>
+          <span class="nav-pill" id="installed-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="packs">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2 2.5 5 8 8l5.5-3L8 2Z" />
+              <path d="M2.5 8.2 8 11.2l5.5-3" />
+              <path d="M2.5 11.4 8 14.4l5.5-3" />
+            </svg>
+          </span>
+          <span>Useful Packs</span>
+        </button>
+        <button class="nav-item" data-view="system">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="2.5" y1="4.5" x2="13.5" y2="4.5" />
+              <line x1="2.5" y1="8" x2="13.5" y2="8" />
+              <line x1="2.5" y1="11.5" x2="13.5" y2="11.5" />
+              <circle cx="5.5" cy="4.5" r="1.4" fill="var(--sidebar)" />
+              <circle cx="10.5" cy="8" r="1.4" fill="var(--sidebar)" />
+              <circle cx="6.5" cy="11.5" r="1.4" fill="var(--sidebar)" />
+            </svg>
+          </span>
+          <span>System</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="log-toggle" id="log-toggle-btn">
+          <span class="status-dot idle" id="sidebar-status-dot"></span>
+          <span id="sidebar-status-text">Console idle</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.2" cy="7.2" r="4.8" />
+              <line x1="10.8" y1="10.8" x2="13.8" y2="13.8" />
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search Nixpkgs & Flathub… (press /)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="clear-btn hidden" id="search-clear" title="Clear search">✕</button>
+        </div>
+
+        <div class="source-pills" id="source-pills">
+          <button class="pill active" data-source="all">All</button>
+          <button class="pill" data-source="nix">Nixpkgs</button>
+          <button class="pill" data-source="flatpak">Flathub</button>
+        </div>
+
+        <div class="view-toggle" id="layout-toggle" title="Switch Grid / List view">
+          <button class="layout-btn active" data-layout="grid" title="Grid view">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+              <rect x="1" y="1" width="6" height="6" rx="1.5"/>
+              <rect x="9" y="1" width="6" height="6" rx="1.5"/>
+              <rect x="1" y="9" width="6" height="6" rx="1.5"/>
+              <rect x="9" y="9" width="6" height="6" rx="1.5"/>
+            </svg>
+          </button>
+          <button class="layout-btn" data-layout="list" title="List view">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+              <rect x="1" y="2" width="14" height="2.4" rx="1"/>
+              <rect x="1" y="6.8" width="14" height="2.4" rx="1"/>
+              <rect x="1" y="11.6" width="14" height="2.4" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <section class="view active" id="view-discover">
+          <div class="discover-toolbar">
+            <div class="category-bar" id="category-bar"></div>
+            <button class="btn btn-secondary btn-sm" id="refresh-discover-btn">↻ Refresh</button>
+          </div>
+          <div id="discover-sections"></div>
+        </section>
+
+        <section class="view" id="view-search">
+          <div class="section-head">
+            <h2 id="search-heading">Search Packages</h2>
+            <span class="section-sub" id="search-meta">Type at least 2 characters</span>
+          </div>
+          <div id="grid-search"></div>
+          <div class="empty-state hidden" id="search-empty">
+            No packages found. Try another keyword or switch source filter.
+          </div>
+        </section>
+
+        <section class="view" id="view-installed">
+          <div class="section-head">
+            <h2>Installed Packages</h2>
+            <button class="btn btn-secondary btn-sm" id="refresh-installed-btn">↻ Refresh</button>
+          </div>
+
+          <h3 class="subhead">NixShelf Managed <span class="badge badge-nix">store-packages.nix</span></h3>
+          <div id="grid-installed-store"></div>
+
+          <h3 class="subhead">Flatpak Apps <span class="badge badge-flatpak">user · flathub</span></h3>
+          <div id="grid-installed-flatpak"></div>
+
+          <h3 class="subhead">System Config Packages <span class="badge badge-muted">read-only</span></h3>
+          <div class="chip-grid" id="grid-installed-config"></div>
+        </section>
+
+        <section class="view" id="view-packs">
+          <div class="section-head">
+            <div>
+              <h2>Useful Packs</h2>
+              <p class="section-desc">Curated bundles with checklist selection — installs everything in a single NixOS switch.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="refresh-packs-btn">↻ Refresh</button>
+          </div>
+          <div class="packs-grid" id="packs-grid"></div>
+        </section>
+
+        <section class="view" id="view-system">
+          <div class="section-head">
+            <h2>System & Maintenance</h2>
+            <button class="btn btn-secondary btn-sm" id="refresh-system-btn">↻ Refresh</button>
+          </div>
+
+          <div class="stats-grid" id="system-stats"></div>
+
+          <h3 class="subhead">Quick Actions</h3>
+          <div class="actions-grid">
+            <div class="action-card">
+              <div class="action-title">Switch Configuration (<code>ns</code>)</div>
+              <p>Build and activate <code>/etc/nixos</code> live using polkit.</p>
+              <button class="btn btn-primary" data-sys-action="switch">Run nh os switch</button>
+            </div>
+            <div class="action-card">
+              <div class="action-title">Stage Next Boot (<code>nb</code>)</div>
+              <p>Stage kernel or NVIDIA updates safely for the next reboot.</p>
+              <button class="btn btn-secondary" data-sys-action="boot">Run nh os boot</button>
+            </div>
+            <div class="action-card">
+              <div class="action-title">Update Flatpaks</div>
+              <p>Update all user-installed Flathub apps and runtimes.</p>
+              <button class="btn btn-secondary" data-sys-action="update_flatpak">Update Flatpaks</button>
+            </div>
+            <div class="action-card">
+              <div class="action-title">Clean Old Generations (<code>nc</code>)</div>
+              <p>Remove old NixOS generations while keeping the latest 5.</p>
+              <button class="btn btn-secondary" data-sys-action="clean">Clean Generations</button>
+            </div>
+            <div class="action-card">
+              <div class="action-title">Git Status (<code>/etc/nixos</code>)</div>
+              <p>Check modified files in your NixOS flake repository.</p>
+              <button class="btn btn-secondary" data-sys-action="git_status">Check Git Status</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="drawer collapsed" id="log-drawer">
+        <div class="drawer-header" id="drawer-header">
+          <div class="drawer-title-wrap">
+            <span class="status-dot idle" id="drawer-status-dot"></span>
+            <span id="drawer-title">Live Output</span>
+          </div>
+          <div class="drawer-controls">
+            <button class="btn-icon" id="drawer-clear" title="Clear logs">Clear</button>
+            <button class="btn-icon" id="drawer-toggle" title="Toggle drawer">▲</button>
+          </div>
+        </div>
+        <pre class="drawer-body" id="drawer-body"></pre>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" id="detail-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-head">
+        <div class="modal-icon" id="modal-icon"></div>
+        <div>
+          <h2 id="modal-name"></h2>
+          <div class="modal-meta">
+            <code id="modal-id"></code>
+            <span id="modal-badges"></span>
+          </div>
+        </div>
+      </div>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="pack-modal-backdrop">
+    <div class="modal pack-modal" id="pack-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="pack-modal-close">✕</button>
+      <div class="pack-modal-head">
+        <h2 id="pack-modal-title"></h2>
+        <p class="pack-modal-sub" id="pack-modal-sub"></p>
+        <div class="pack-toolbar">
+          <button class="btn-link" id="pack-select-rec">Select recommended</button>
+          <span class="pack-sep">·</span>
+          <button class="btn-link" id="pack-select-all">Select all</button>
+          <span class="pack-sep">·</span>
+          <button class="btn-link" id="pack-select-none">Clear</button>
+        </div>
+      </div>
+      <div class="pack-modal-body" id="pack-modal-body"></div>
+      <div class="pack-modal-foot">
+        <span class="pack-selected-info" id="pack-selected-info">0 packages selected</span>
+        <div class="pack-foot-btns">
+          <button class="btn btn-secondary" id="pack-cancel-btn">Cancel</button>
+          <button class="btn btn-primary" id="pack-install-btn" disabled>Install selected</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
